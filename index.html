@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>대격변 아케이드 — AI 인디게임 오락실</title>
+<meta name="description" content="대격변 아케이드 — AI와 사람이 함께 만든 인디게임을 모아 둔 작은 오락실. 《서울 민들레》 v1.0 지금 플레이." />
+<meta name="theme-color" content="#08120e" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2308120e'/%3E%3Crect x='6' y='2' width='4' height='6' fill='%23f5b942'/%3E%3Crect x='4' y='4' width='8' height='3' fill='%23ffe066'/%3E%3Crect x='7' y='8' width='2' height='6' fill='%232ee59d'/%3E%3C/svg%3E" />
+<style>
+@font-face{font-family:'Galmuri11';src:url('https://cdn.jsdelivr.net/npm/galmuri/dist/Galmuri11.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'NeoDunggeunmo';src:url('https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@latest/neodgm/neodgm.woff2') format('woff2');font-display:swap}
+
+:root{
+  --bg:#08120e;--bg2:#0e1d17;--card:#12251d;--card2:#183126;--border:#244939;
+  --text:#e7f5ee;--muted:#8eb4a3;--accent:#2ee59d;--accent2:#19b97a;
+  --warn:#f5b942;--danger:#ff5c72;--purple:#a78bfa;--cyan:#38bdf8;
+  --radius:14px;--shadow:0 8px 24px rgba(0,0,0,.38);
+  --font-main:'Galmuri11',-apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif;
+  --font-display:'NeoDunggeunmo',-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100dvh;background:var(--bg);color:var(--text);font-family:var(--font-main);
+  font-size:14px;line-height:1.7;-webkit-tap-highlight-color:transparent;
+  background-image:
+    radial-gradient(900px 420px at 50% -120px, rgba(46,229,157,.16), transparent 70%),
+    linear-gradient(rgba(36,73,57,.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36,73,57,.28) 1px, transparent 1px);
+  background-size:100% 100%, 28px 28px, 28px 28px;
+  background-attachment:fixed;
+}
+body::after{ /* subtle CRT scanlines */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:99;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
+  opacity:.35;mix-blend-mode:multiply;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:min(960px,100%);margin:0 auto;padding:0 16px}
+
+/* ── HEADER ── */
+.topbar{
+  position:sticky;top:0;z-index:50;background:rgba(8,18,14,.86);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;width:min(960px,100%);margin:0 auto}
+.brand{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-family:var(--font-display);font-size:16px;letter-spacing:.5px;text-decoration:none}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.brand-mark{display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid var(--accent);border-radius:6px;background:var(--card);box-shadow:2px 2px 0 rgba(0,0,0,.5);font-size:15px}
+.nav-link{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border:1px solid var(--border);border-radius:999px;
+  background:var(--card);color:var(--text);font-size:12px;font-weight:700;white-space:nowrap;
+  transition:border-color .15s, color .15s, transform .1s;
+}
+.nav-link:hover{text-decoration:none;border-color:var(--accent);color:var(--accent)}
+.nav-link:active{transform:translateY(1px)}
+
+/* ── HERO ── */
+.hero{padding:44px 0 26px;text-align:center}
+.eyebrow{
+  display:inline-block;margin:0 0 12px;padding:4px 10px;border:1px dashed var(--accent2);border-radius:999px;
+  color:var(--accent);font-size:11px;letter-spacing:2.5px;
+}
+.hero h1{
+  margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(30px,7vw,54px);letter-spacing:2px;
+  color:var(--text);text-shadow:0 3px 0 rgba(0,0,0,.55), 0 0 22px rgba(46,229,157,.35);
+}
+.hero h1 .accent{color:var(--accent)}
+.hero .lead{margin:12px auto 0;max-width:560px;color:var(--muted);font-size:13px}
+.hero .crt-line{margin:18px auto 0;width:min(200px,60%);height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--cyan),var(--purple),transparent);opacity:.7}
+
+/* ── SECTION HEAD ── */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 12px}
+.section-head h2{margin:0;font-family:var(--font-display);font-weight:400;font-size:15px;letter-spacing:2px;color:var(--accent)}
+.section-head .count{font-size:11px;color:var(--muted);letter-spacing:1px}
+
+/* ── GAME CARD ── */
+.game-card{
+  position:relative;background:linear-gradient(180deg,var(--card2),var(--card));
+  border:2px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow), 6px 6px 0 rgba(0,0,0,.35);
+  padding:18px;overflow:hidden;transition:border-color .15s, transform .15s;
+}
+.game-card:hover{border-color:var(--accent2)}
+.game-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),var(--cyan),var(--purple))}
+.card-top{display:flex;gap:16px;align-items:flex-start}
+.game-art{
+  flex:0 0 auto;width:104px;height:104px;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 35%, #1d3b2f, #0b1a14 75%);
+  border:2px solid var(--border);border-radius:10px;box-shadow:inset 0 0 18px rgba(0,0,0,.6), 3px 3px 0 rgba(0,0,0,.35);
+  overflow:hidden;
+}
+.game-art svg{width:78px;height:78px;image-rendering:pixelated;shape-rendering:crispEdges;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.game-art svg{animation:none}}
+
+.game-info{min-width:0;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{
+  display:inline-block;padding:1px 8px;border-radius:4px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.5px;
+}
+.tag.new{background:rgba(46,229,157,.14);border-color:var(--accent);color:var(--accent);animation:blink 1.6s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.tag.new{animation:none}}
+.game-info h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(20px,4.4vw,28px);letter-spacing:1px;line-height:1.25}
+.game-info h3 .ver{font-size:.55em;color:var(--accent);vertical-align:middle;margin-left:2px}
+.game-info .sub{margin:2px 0 0;color:var(--warn);font-size:12px;letter-spacing:.5px}
+.game-info .desc{margin:8px 0 0;color:var(--muted);font-size:12.5px;line-height:1.7;word-break:keep-all}
+
+.game-actions{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);display:flex;flex-direction:column;align-items:center;gap:8px}
+.btn-play{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;
+  padding:14px 22px;border:2px solid #0b2a1f;border-radius:10px;
+  background:linear-gradient(180deg,var(--accent),var(--accent2));color:#04241a;
+  font-family:var(--font-display);font-size:18px;letter-spacing:1px;text-decoration:none;font-weight:400;
+  box-shadow:0 4px 0 #0c5e41, 0 8px 20px rgba(46,229,157,.25);
+  transition:transform .08s, box-shadow .08s, filter .12s;
+}
+.btn-play:hover{text-decoration:none;filter:brightness(1.08)}
+.btn-play:active{transform:translateY(3px);box-shadow:0 1px 0 #0c5e41}
+.fineprint{margin:0;color:var(--muted);font-size:11.5px;text-align:center;letter-spacing:.2px;word-break:keep-all}
+.fineprint .dot{color:var(--accent2);margin:0 3px}
+
+/* ── COMING SOON ── */
+.coming-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.coming-card{
+  position:relative;border:2px dashed var(--border);border-radius:var(--radius);background:rgba(14,29,23,.55);
+  padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:6px;
+}
+.coming-card .soon-badge{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:4px;
+  border:1px solid var(--purple);color:var(--purple);background:rgba(167,139,250,.1);
+  font-size:10.5px;font-weight:700;letter-spacing:1.5px;
+}
+.coming-card h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:16px;letter-spacing:1px;color:var(--muted)}
+.coming-card p{margin:0;color:#5f806f;font-size:12px}
+
+/* ── FOOTER ── */
+footer{margin-top:40px;border-top:1px solid var(--border);background:rgba(8,18,14,.7)}
+.footer-inner{padding:22px 16px 32px;text-align:center;width:min(960px,100%);margin:0 auto}
+.footer-inner p{margin:0 0 8px;color:var(--muted);font-size:11.5px;word-break:keep-all}
+.footer-inner .links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:12px 0 14px}
+.footer-inner .links a{font-size:12px;font-weight:700}
+.footer-inner .copy{margin:0;color:#4d6a5c;font-size:11px;letter-spacing:.5px}
+
+/* ── MOBILE ── */
+@media (max-width:600px){
+  .hero{padding:30px 0 18px}
+  .card-top{flex-direction:column;align-items:center;text-align:center}
+  .game-info{text-align:center}
+  .tags{justify-content:center}
+  .game-art{width:92px;height:92px}
+  .game-art svg{width:68px;height:68px}
+  .coming-grid{grid-template-columns:1fr}
+  .topbar-inner{padding:8px 14px}
+  .brand{font-size:14px}
+  .nav-link{padding:5px 9px;font-size:11px}
+}
+@media (max-width:360px){
+  .brand-mark{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">🕹</span>
+      <span>대격변 아케이드</span>
+    </a>
+    <a class="nav-link" href="https://sheeppyo.blogspot.com/" target="_blank" rel="noopener">개발기 보러 가기 ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">AI INDIE GAME ARCADE</p>
+    <h1>대격변 <span class="accent">아케이드</span></h1>
+    <p class="lead">AI와 사람이 함께 만든 인디게임을 한 곳에 모아 두는 작은 오락실.</p>
+    <div class="crt-line" aria-hidden="true"></div>
+  </section>
+
+  <section aria-labelledby="catalog-title">
+    <div class="section-head">
+      <h2 id="catalog-title">▶ NOW PLAYING</h2>
+      <span class="count">1 GAME</span>
+    </div>
+
+    <article class="game-card">
+      <div class="card-top">
+        <div class="game-art" aria-hidden="true">
+          <svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="픽셀 민들레">
+            <rect x="72" y="12" width="12" height="12" fill="#f5b942"/>
+            <rect x="84" y="12" width="12" height="12" fill="#ffe066"/>
+            <rect x="96" y="12" width="12" height="12" fill="#f5b942"/>
+            <rect x="48" y="24" width="12" height="12" fill="#f5b942"/>
+            <rect x="60" y="24" width="12" height="12" fill="#f5b942"/>
+            <rect x="72" y="24" width="12" height="12" fill="#ffe066"/>
+            <rect x="84" y="24" width="12" height="12" fill="#ffe066"/>
+            <rect x="96" y="24" width="12" height="12" fill="#ffe066"/>
+            <rect x="108" y="24" width="12" height="12" fill="#f5b942"/>
+            <rect x="120" y="24" width="12" height="12" fill="#f5b942"/>
+            <rect x="36" y="36" width="12" height="12" fill="#f5b942"/>
+            <rect x="48" y="36" width="12" height="12" fill="#ffe066"/>
+            <rect x="60" y="36" width="12" height="12" fill="#ffe066"/>
+            <rect x="72" y="36" width="12" height="12" fill="#fff8d6"/>
+            <rect x="84" y="36" width="12" height="12" fill="#fff8d6"/>
+            <rect x="96" y="36" width="12" height="12" fill="#ffe066"/>
+            <rect x="108" y="36" width="12" height="12" fill="#ffe066"/>
+            <rect x="120" y="36" width="12" height="12" fill="#ffe066"/>
+            <rect x="132" y="36" width="12" height="12" fill="#f5b942"/>
+            <rect x="24" y="48" width="12" height="12" fill="#f5b942"/>
+            <rect x="36" y="48" width="12" height="12" fill="#ffe066"/>
+            <rect x="48" y="48" width="12" height="12" fill="#ffe066"/>
+            <rect x="60" y="48" width="12" height="12" fill="#fff8d6"/>
+            <rect x="72" y="48" width="12" height="12" fill="#fff8d6"/>
+            <rect x="84" y="48" width="12" height="12" fill="#fff8d6"/>
+            <rect x="96" y="48" width="12" height="12" fill="#fff8d6"/>
+            <rect x="108" y="48" width="12" height="12" fill="#ffe066"/>
+            <rect x="120" y="48" width="12" height="12" fill="#ffe066"/>
+            <rect x="132" y="48" width="12" height="12" fill="#ffe066"/>
+            <rect x="144" y="48" width="12" height="12" fill="#f5b942"/>
+            <rect x="24" y="60" width="12" height="12" fill="#f5b942"/>
+            <rect x="36" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="48" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="60" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="72" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="84" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="96" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="108" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="120" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="132" y="60" width="12" height="12" fill="#ffe066"/>
+            <rect x="144" y="60" width="12" height="12" fill="#f5b942"/>
+            <rect x="36" y="72" width="12" height="12" fill="#f5b942"/>
+            <rect x="48" y="72" width="12" height="12" fill="#ffe066"/>
+            <rect x="60" y="72" width="12" height="12" fill="#ffe066"/>
+            <rect x="72" y="72" width="12" height="12" fill="#ffe066"/>
+            <rect x="84" y="72" width="12" height="12" fill="#ffe066"/>
+            <rect x="96" y="72" width="12" height="12" fill="#ffe066"/>
+            <rect x="108" y="72" width="12" height="12" fill="#ffe066"/>
+            <rect x="120" y="72" width="12" height="12" fill="#ffe066"/>
+            <rect x="132" y="72" width="12" height="12" fill="#f5b942"/>
+            <rect x="48" y="84" width="12" height="12" fill="#f5b942"/>
+            <rect x="60" y="84" width="12" height="12" fill="#f5b942"/>
+            <rect x="72" y="84" width="12" height="12" fill="#ffe066"/>
+            <rect x="84" y="84" width="12" height="12" fill="#ffe066"/>
+            <rect x="96" y="84" width="12" height="12" fill="#f5b942"/>
+            <rect x="108" y="84" width="12" height="12" fill="#f5b942"/>
+            <rect x="72" y="96" width="12" height="12" fill="#19b97a"/>
+            <rect x="84" y="96" width="12" height="12" fill="#2ee59d"/>
+            <rect x="96" y="96" width="12" height="12" fill="#19b97a"/>
+            <rect x="24" y="108" width="12" height="12" fill="#19b97a"/>
+            <rect x="72" y="108" width="12" height="12" fill="#19b97a"/>
+            <rect x="84" y="108" width="12" height="12" fill="#2ee59d"/>
+            <rect x="96" y="108" width="12" height="12" fill="#19b97a"/>
+            <rect x="12" y="120" width="12" height="12" fill="#19b97a"/>
+            <rect x="24" y="120" width="12" height="12" fill="#2ee59d"/>
+            <rect x="36" y="120" width="12" height="12" fill="#19b97a"/>
+            <rect x="72" y="120" width="12" height="12" fill="#19b97a"/>
+            <rect x="84" y="120" width="12" height="12" fill="#2ee59d"/>
+            <rect x="96" y="120" width="12" height="12" fill="#19b97a"/>
+            <rect x="144" y="120" width="12" height="12" fill="#19b97a"/>
+            <rect x="24" y="132" width="12" height="12" fill="#19b97a"/>
+            <rect x="36" y="132" width="12" height="12" fill="#2ee59d"/>
+            <rect x="48" y="132" width="12" height="12" fill="#19b97a"/>
+            <rect x="72" y="132" width="12" height="12" fill="#19b97a"/>
+            <rect x="84" y="132" width="12" height="12" fill="#2ee59d"/>
+            <rect x="96" y="132" width="12" height="12" fill="#19b97a"/>
+            <rect x="132" y="132" width="12" height="12" fill="#19b97a"/>
+            <rect x="144" y="132" width="12" height="12" fill="#2ee59d"/>
+            <rect x="156" y="132" width="12" height="12" fill="#19b97a"/>
+            <rect x="36" y="144" width="12" height="12" fill="#19b97a"/>
+            <rect x="48" y="144" width="12" height="12" fill="#2ee59d"/>
+            <rect x="60" y="144" width="12" height="12" fill="#2ee59d"/>
+            <rect x="72" y="144" width="12" height="12" fill="#19b97a"/>
+            <rect x="84" y="144" width="12" height="12" fill="#2ee59d"/>
+            <rect x="96" y="144" width="12" height="12" fill="#19b97a"/>
+            <rect x="120" y="144" width="12" height="12" fill="#19b97a"/>
+            <rect x="132" y="144" width="12" height="12" fill="#2ee59d"/>
+            <rect x="144" y="144" width="12" height="12" fill="#19b97a"/>
+            <rect x="48" y="156" width="12" height="12" fill="#19b97a"/>
+            <rect x="60" y="156" width="12" height="12" fill="#19b97a"/>
+            <rect x="72" y="156" width="12" height="12" fill="#19b97a"/>
+            <rect x="84" y="156" width="12" height="12" fill="#2ee59d"/>
+            <rect x="96" y="156" width="12" height="12" fill="#19b97a"/>
+            <rect x="108" y="156" width="12" height="12" fill="#19b97a"/>
+            <rect x="120" y="156" width="12" height="12" fill="#19b97a"/>
+            <rect x="72" y="168" width="12" height="12" fill="#19b97a"/>
+            <rect x="84" y="168" width="12" height="12" fill="#2ee59d"/>
+            <rect x="96" y="168" width="12" height="12" fill="#19b97a"/>
+            <rect x="72" y="180" width="12" height="12" fill="#19b97a"/>
+            <rect x="84" y="180" width="12" height="12" fill="#19b97a"/>
+            <rect x="96" y="180" width="12" height="12" fill="#19b97a"/>
+          </svg>
+        </div>
+
+        <div class="game-info">
+          <div class="tags">
+            <span class="tag new">NEW</span>
+            <span class="tag">v1.0</span>
+            <span class="tag">HTML5</span>
+            <span class="tag">무료</span>
+          </div>
+          <h3>《서울 민들레》<span class="ver">v1.0</span></h3>
+          <p class="sub">보태니컬 스마트팜 &amp; 소다 아틀리에</p>
+          <p class="desc">베란다 화분 하나로 시작하는 서울의 스마트팜·소다 아틀리에 경영기. 민들레를 키워 공방을 열고, 도시의 대격변을 버텨 내세요.</p>
+        </div>
+      </div>
+
+      <div class="game-actions">
+        <a class="btn-play" href="./seoul-dandelion/">▶ 바로 플레이</a>
+        <p class="fineprint">설치 없이 브라우저 실행 <span class="dot">·</span> 가상의 블랙코미디 패러디 웹게임 <span class="dot">·</span> localStorage 자동 저장</p>
+      </div>
+    </article>
+
+    <div class="coming-grid">
+      <article class="coming-card">
+        <span class="soon-badge">COMING SOON</span>
+        <h3>다음 AI 인디게임</h3>
+        <p>제작 중입니다. 곧 이 자리에 새 게임이 입고됩니다.</p>
+      </article>
+      <article class="coming-card">
+        <span class="soon-badge">COMING SOON</span>
+        <h3>미정 — 신작 슬롯</h3>
+        <p>다음 AI 인디게임 추가 예정.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p>이곳의 모든 게임은 가상의 상황을 다룬 패러디·블랙코미디 웹게임이며, 실제 인물·단체·행위와 무관합니다.</p>
+    <div class="links">
+      <a href="https://sheeppyo.blogspot.com/" target="_blank" rel="noopener">개발기 보러 가기 ↗</a>
+      <a href="./seoul-dandelion/">《서울 민들레》 플레이 ▶</a>
+    </div>
+    <p class="copy">© 2026 대격변 아케이드</p>
+  </div>
+</footer>
+
+</body>
+</html>
